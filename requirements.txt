@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+transformers
+torch
+pydantic
+python-multipart
+textstat
+accelerate
+sentencepiece
+mlx
+mlx-lm

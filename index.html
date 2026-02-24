@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Copilot Editor</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg: #f3f4f6;
+        }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 700px;
+        }
+        h2 { text-align: center; margin-top: 0; color: #1f2937; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: #4b5563; }
+        textarea {
+            width: 100%;
+            height: 180px;
+            padding: 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            box-sizing: border-box;
+            font-size: 1rem;
+            resize: vertical;
+        }
+        .error-banner {
+            background: #fee2e2;
+            border: 1px solid #ef4444;
+            color: #b91c1c;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 1rem;
+            align-items: center;
+        }
+        input[type="number"] {
+            width: 80px;
+            padding: 0.6rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.4rem;
+        }
+        button {
+            padding: 0.6rem 1.2rem;
+            border-radius: 0.4rem;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+        .btn-primary { background: var(--primary); color: white; flex-grow: 1; }
+        .btn-clear { background: #e5e7eb; color: #374151; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        #output {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 0.5rem;
+            border-left: 4px solid var(--primary);
+            white-space: pre-wrap;
+            min-height: 50px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🚀 Elite Copilot Editor</h2>
+    <div id="error-box" class="error-banner"></div>
+
+    <label for="text-input">Enter your text:</label>
+    <textarea id="text-input" placeholder="e.g., draft me a mail for sick leave"></textarea>
+
+    <div class="controls">
+        <input type="number" id="word-count" value="200" title="Target word count">
+        <button id="submit-btn" class="btn-primary" onclick="processText()">✨ Improve Text</button>
+        <button class="btn-clear" onclick="clearAll()">Clear</button>
+    </div>
+
+    <div id="output">Your improved content will appear here...</div>
+</div>
+
+<script>
+    async function processText() {
+        const text = document.getElementById('text-input').value;
+        const targetWords = document.getElementById('word-count').value;
+        const output = document.getElementById('output');
+        const errorBox = document.getElementById('error-box');
+        const btn = document.getElementById('submit-btn');
+
+        if (!text.trim()) return;
+
+        // Reset UI
+        errorBox.style.display = 'none';
+        output.innerText = "Thinking...";
+        btn.disabled = true;
+
+        try {
+            // Updated to match your FastAPI route
+            const response = await fetch('http://127.0.0.1:8000/copilot/improve', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    text: text,
+                    target_words: parseInt(targetWords) // Matches CopilotRequest
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Internal Server Error");
+            }
+
+            output.innerText = data.improved;
+        } catch (err) {
+            errorBox.innerText = "❌ Error: " + err.message;
+            errorBox.style.display = 'block';
+            output.innerText = "Processing failed.";
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    function clearAll() {
+        document.getElementById('text-input').value = '';
+        document.getElementById('output').innerText = 'Your improved content will appear here...';
+        document.getElementById('error-box').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
