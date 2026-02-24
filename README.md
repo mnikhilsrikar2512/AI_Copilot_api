@@ -1,0 +1,109 @@
+Here is the complete content for your `README.md` file in standard Markdown format. You can copy this entire block directly into your file.
+
+```markdown
+# 🚀 Universal AI Copilot
+
+An elite, high-performance writing assistant powered by **FastAPI** and **MLX-LM**. This project is specifically optimized for Apple Silicon (M1/M2/M3) using the `Phi-3-mini` model to provide intelligent content drafting, rewriting, and professional expansion.
+
+## 🛠️ Tech Stack
+* **Backend:** [FastAPI](https://fastapi.tiangolo.com/)
+* **ML Engine:** [MLX-LM](https://github.com/ml-explore/mlx-examples) (Apple Silicon Optimized)
+* **Model:** `Phi-3-mini-4k-instruct-4bit`
+* **Frontend:** HTML5 / Vanilla JavaScript / CSS3
+
+---
+
+## 📂 Project Structure
+```text
+copilot_api/
+├── app/
+│   ├── core/
+│   │   └── config.py      # Model & Generation settings
+│   ├── generator.py       # LLM logic & Prompt engineering
+│   ├── main.py            # FastAPI routes & CORS setup
+│   └── models.py          # Pydantic request schemas
+├── index.html             # Web-based interactive editor
+├── .gitignore             # Git exclusion rules (prevents large file uploads)
+└── requirements.txt       # Project dependencies
+
+```
+
+---
+
+## 🚀 Getting Started
+
+### 1. Prerequisites
+
+* A Mac with Apple Silicon (M1, M2, or M3 chip).
+* Python 3.10 or higher.
+
+### 2. Installation
+
+```bash
+# Clone the repository
+git clone [https://github.com/mnikhilsrikar2512/AI_Copilot_api.git](https://github.com/mnikhilsrikar2512/AI_Copilot_api.git)
+cd AI_Copilot_api
+
+# Create and activate virtual environment
+python -m venv cp_venv
+source cp_venv/bin/activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+```
+
+### 3. Running the Server
+
+Launch the backend with Uvicorn:
+
+```bash
+uvicorn app.main:app --reload
+
+```
+
+* **Interactive API Docs (Swagger):** `http://127.0.0.1:8000/docs`
+* **Web UI:** Open your local `index.html` file in any modern browser.
+
+---
+
+## 📡 API Endpoints
+
+### `POST /copilot/improve`
+
+The primary endpoint that enhances user input. It automatically detects the intent (Drafting, Explaining, or Rewriting) based on the input text and applies specific prompt engineering.
+
+**Request Payload:**
+
+```json
+{
+  "text": "draft a sick leave email",
+  "target_words": 200
+}
+
+```
+
+**Response:**
+
+```json
+{
+  "original": "draft a sick leave email",
+  "improved": "Subject: Sick Leave Application - [Your Name]..."
+}
+
+```
+
+---
+
+## 🧠 Key Features
+
+* **Native Mac Performance:** Utilizes Apple's MLX framework for near-instant text generation without high RAM usage.
+* **Smart Contextual Prompts:** Uses logic-driven instructions to distinguish between creative writing and technical explanations.
+* **Auto-Documentation:** Swagger UI is enabled by default at the root or `/docs` for easy testing.
+* **Lightweight Repository:** Clean configuration that excludes heavy model binaries and local environments.
+
+---
+
+## 📄 License
+
+This project is open-source and available under the MIT License.
