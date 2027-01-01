@@ -53,6 +53,7 @@
             margin-top: 1rem;
             align-items: center;
         }
+        select, input[type="password"] { padding: 0.6rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font: inherit; }
         input[type="number"] {
             width: 80px;
             padding: 0.6rem;
@@ -91,12 +92,32 @@
     <textarea id="text-input" maxlength="8000" placeholder="e.g., draft me a mail for sick leave"></textarea>
 
     <div class="controls">
+        <select id="mode" aria-label="What to do">
+            <option value="">Decide for me</option>
+            <option value="draft">Write it for me</option>
+            <option value="rewrite">Rewrite</option>
+            <option value="shorten">Make shorter</option>
+            <option value="proofread">Fix mistakes only</option>
+            <option value="enhance">Add more detail</option>
+            <option value="explain">Explain</option>
+        </select>
+        <select id="tone" aria-label="Tone">
+            <option value="">Any tone</option>
+            <option value="professional">Professional</option>
+            <option value="friendly">Friendly</option>
+            <option value="simple">Simple</option>
+            <option value="persuasive">Persuasive</option>
+        </select>
+    </div>
+
+    <div class="controls">
         <input type="number" id="word-count" value="200" min="1" max="400" title="Target word count">
         <input type="password" id="api-key" placeholder="Access key, if you have one" aria-label="Access key" autocomplete="off">
         <button id="submit-btn" class="btn-primary" onclick="processText()">✨ Improve Text</button>
         <button class="btn-clear" onclick="clearAll()">Clear</button>
     </div>
 
+    <button id="copy-btn" class="btn-clear" onclick="copyText()" hidden>Copy</button>
     <div id="output">Your improved content will appear here...</div>
 </div>
 
@@ -113,6 +134,7 @@
         // Reset UI
         errorBox.style.display = 'none';
         output.innerText = "Thinking...";
+        document.getElementById('copy-btn').hidden = true;
         btn.disabled = true;
 
         try {
@@ -124,6 +146,8 @@
                 },
                 body: JSON.stringify({
                     text: text,
+                    mode: document.getElementById('mode').value || null,
+                    tone: document.getElementById('tone').value || null,
                     target_words: parseInt(targetWords) // Matches CopilotRequest
                 })
             });
@@ -136,6 +160,7 @@
             }
 
             output.innerText = data.improved;
+            document.getElementById('copy-btn').hidden = false;
         } catch (err) {
             errorBox.innerText = "❌ Error: " + err.message;
             errorBox.style.display = 'block';
@@ -145,7 +170,15 @@
         }
     }
 
+    async function copyText() {
+        await navigator.clipboard.writeText(document.getElementById('output').innerText);
+        const btn = document.getElementById('copy-btn');
+        btn.innerText = 'Copied';
+        setTimeout(() => btn.innerText = 'Copy', 1500);
+    }
+
     function clearAll() {
+        document.getElementById('copy-btn').hidden = true;
         document.getElementById('text-input').value = '';
         document.getElementById('output').innerText = 'Your improved content will appear here...';
         document.getElementById('error-box').style.display = 'none';

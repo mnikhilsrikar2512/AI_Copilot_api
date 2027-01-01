@@ -11,7 +11,7 @@ app = FastAPI(title="Universal AI Copilot", dependencies=[Depends(customer)])
 
 def run(request: CopilotRequest):
     try:
-        return generate_content(request.text, request.target_words)
+        return generate_content(request.text, request.target_words, request.mode, request.tone)
     except Exception:
         # The details go to the server log, not to the customer
         logging.exception("Generation failed")

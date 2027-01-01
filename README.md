@@ -99,10 +99,14 @@ The primary endpoint that enhances user input. It automatically detects the inte
 ```json
 {
   "text": "draft a sick leave email",
-  "target_words": 200
+  "target_words": 200,
+  "mode": "draft",
+  "tone": "friendly"
 }
 
 ```
+
+`mode` and `tone` are optional. `mode` is `draft`, `explain`, `rewrite`, `enhance`, `shorten` or `proofread`, and is chosen from the text when left out. `tone` is `professional`, `friendly`, `simple` or `persuasive`.
 
 **Response:**
 
