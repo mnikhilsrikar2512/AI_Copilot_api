@@ -1,6 +1,3 @@
-Here is the complete content for your `README.md` file in standard Markdown format. You can copy this entire block directly into your file.
-
-```markdown
 # 🚀 Universal AI Copilot
 
 An elite, high-performance writing assistant powered by **FastAPI** and **MLX-LM**. This project is specifically optimized for Apple Silicon (M1/M2/M3) using the `Phi-3-mini` model to provide intelligent content drafting, rewriting, and professional expansion.
@@ -41,7 +38,7 @@ copilot_api/
 
 ```bash
 # Clone the repository
-git clone [https://github.com/mnikhilsrikar2512/AI_Copilot_api.git](https://github.com/mnikhilsrikar2512/AI_Copilot_api.git)
+git clone https://github.com/mnikhilsrikar2512/AI_Copilot_api.git
 cd AI_Copilot_api
 
 # Create and activate virtual environment
@@ -64,6 +61,17 @@ uvicorn app.main:app --reload
 
 * **Interactive API Docs (Swagger):** `http://127.0.0.1:8000/docs`
 * **Web UI:** Open your local `index.html` file in any modern browser.
+
+---
+
+## 🧪 Tests
+
+The tests use a fake model, so they run without a download:
+
+```bash
+pip install pytest httpx
+python -m pytest
+```
 
 ---
 
@@ -99,7 +107,7 @@ The primary endpoint that enhances user input. It automatically detects the inte
 
 * **Native Mac Performance:** Utilizes Apple's MLX framework for near-instant text generation without high RAM usage.
 * **Smart Contextual Prompts:** Uses logic-driven instructions to distinguish between creative writing and technical explanations.
-* **Auto-Documentation:** Swagger UI is enabled by default at the root or `/docs` for easy testing.
+* **Auto-Documentation:** Swagger UI is enabled by default at `/docs` for easy testing.
 * **Lightweight Repository:** Clean configuration that excludes heavy model binaries and local environments.
 
 ---

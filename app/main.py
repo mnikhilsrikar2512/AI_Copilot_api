@@ -14,8 +14,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Plain "def" runs in a worker thread, so a slow generation does not freeze the server
 @app.post("/copilot/improve")
-async def improve(request: CopilotRequest):
+def improve(request: CopilotRequest):
     try:
         improved = generate_content(request.text, request.target_words)
         return {
@@ -26,7 +27,7 @@ async def improve(request: CopilotRequest):
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/copilot/edit")
-async def edit(request: CopilotRequest):
+def edit(request: CopilotRequest):
     try:
         output = generate_content(request.text, request.target_words)
         return {"result": output}

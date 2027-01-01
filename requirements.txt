@@ -8,4 +8,4 @@ textstat
 accelerate
 sentencepiece
 mlx
-mlx-lm
+mlx-lm>=0.21
