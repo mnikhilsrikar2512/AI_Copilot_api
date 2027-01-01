@@ -1,117 +1,91 @@
-# 🚀 Universal AI Copilot
+# AI Copilot API
 
-An elite, high-performance writing assistant powered by **FastAPI** and **MLX-LM**. This project is specifically optimized for Apple Silicon (M1/M2/M3) using the `Phi-3-mini` model to provide intelligent content drafting, rewriting, and professional expansion.
+A writing assistant that drafts, rewrites, shortens and proofreads text. It has an API and a simple web page, and runs a small AI model on your own Mac, so your text stays on your computer.
 
-## 🛠️ Tech Stack
-* **Backend:** [FastAPI](https://fastapi.tiangolo.com/)
-* **ML Engine:** [MLX-LM](https://github.com/ml-explore/mlx-examples) (Apple Silicon Optimized)
-* **Model:** `Phi-3-mini-4k-instruct-4bit`
-* **Frontend:** HTML5 / Vanilla JavaScript / CSS3
+## Features
 
----
+- **Six jobs:** draft, rewrite, enhance, shorten, proofread and explain
+- **Four tones:** professional, friendly, simple and persuasive
+- **Length:** aim for a number of words
+- **Web page:** with a Copy button
+- **Access keys:** one for each customer
 
-## 📂 Project Structure
-```text
-copilot_api/
-├── app/
-│   ├── core/
-│   │   └── config.py      # Model & Generation settings
-│   ├── generator.py       # LLM logic & Prompt engineering
-│   ├── main.py            # FastAPI routes & CORS setup
-│   └── models.py          # Pydantic request schemas
-├── index.html             # Web-based interactive editor
-├── .gitignore             # Git exclusion rules (prevents large file uploads)
-└── requirements.txt       # Project dependencies
+It writes one text at a time, and other requests wait their turn.
 
-```
+## Setup
 
----
-
-## 🚀 Getting Started
-
-### 1. Prerequisites
-
-* A Mac with Apple Silicon (M1, M2, or M3 chip).
-* Python 3.10 or higher.
-
-### 2. Installation
+You need a Mac with Apple Silicon (M1 or newer) and Python 3.10 or newer. The model, `Phi-3-mini-4k-instruct-4bit`, downloads the first time you start the app.
 
 ```bash
-# Clone the repository
 git clone https://github.com/mnikhilsrikar2512/AI_Copilot_api.git
 cd AI_Copilot_api
-
-# Create and activate virtual environment
-python -m venv cp_venv
-source cp_venv/bin/activate
-
-# Install dependencies
+python -m venv venv
+source venv/bin/activate
 pip install -r requirements.txt
-
+uvicorn app.main:app
 ```
 
-### 3. Running the Server
+- **Web page:** open `index.html` in your browser while the app is running.
+- **API docs:** `http://127.0.0.1:8000/docs`
 
-Launch the backend with Uvicorn:
+## API
+
+### `POST /copilot/improve`
+
+```json
+{
+  "text": "draft a sick leave email",
+  "target_words": 200,
+  "mode": "draft",
+  "tone": "friendly"
+}
+```
+
+```json
+{
+  "original": "draft a sick leave email",
+  "improved": "Subject: Sick leave..."
+}
+```
+
+| Field | Values |
+|---|---|
+| `text` | Required, up to 8,000 characters |
+| `target_words` | Optional, 1 to 400. Ignored by `proofread` |
+| `mode` | Optional: `draft`, `explain`, `rewrite`, `enhance`, `shorten` or `proofread`. Chosen from the text when left out |
+| `tone` | Optional: `professional`, `friendly`, `simple` or `persuasive`. Ignored by `proofread` |
+
+### `POST /copilot/edit`
+
+Takes the same request and returns only `{"result": "..."}`.
+
+## Access keys
+
+Set `API_KEYS` to give each customer their own key. Requests must then send it in the `X-API-Key` header, and removing a key ends that customer's access after a restart. Without `API_KEYS` the API is open, so only run it that way on your own computer.
 
 ```bash
-uvicorn app.main:app --reload
-
+python -c "import secrets; print(secrets.token_urlsafe(32))"   # makes a key
+API_KEYS="acme:KEY1,beta:KEY2" uvicorn app.main:app
 ```
 
-* **Interactive API Docs (Swagger):** `http://127.0.0.1:8000/docs`
-* **Web UI:** Open your local `index.html` file in any modern browser.
+The web page has a field for the key.
 
----
+## Files
 
-## 🧪 Tests
+| File | Purpose |
+|---|---|
+| `app/main.py` | The API |
+| `app/generator.py` | Builds the prompt and runs the model |
+| `app/models.py` | Request fields and limits |
+| `app/auth.py` | Access keys |
+| `app/core/config.py` | Model and generation settings |
+| `index.html` | The web page |
 
-The tests use a fake model, so they run without a download:
+## Tests
+
+The tests use a stand-in model, so they need no download or Apple Silicon:
 
 ```bash
 pip install pytest httpx
 python -m pytest
 ```
-
----
-
-## 📡 API Endpoints
-
-### `POST /copilot/improve`
-
-The primary endpoint that enhances user input. It automatically detects the intent (Drafting, Explaining, or Rewriting) based on the input text and applies specific prompt engineering.
-
-**Request Payload:**
-
-```json
-{
-  "text": "draft a sick leave email",
-  "target_words": 200
-}
-
-```
-
-**Response:**
-
-```json
-{
-  "original": "draft a sick leave email",
-  "improved": "Subject: Sick Leave Application - [Your Name]..."
-}
-
-```
-
----
-
-## 🧠 Key Features
-
-* **Native Mac Performance:** Utilizes Apple's MLX framework for near-instant text generation without high RAM usage.
-* **Smart Contextual Prompts:** Uses logic-driven instructions to distinguish between creative writing and technical explanations.
-* **Auto-Documentation:** Swagger UI is enabled by default at `/docs` for easy testing.
-* **Lightweight Repository:** Clean configuration that excludes heavy model binaries and local environments.
-
----
-
-## 📄 License
-
-This project is open-source and available under the MIT License.

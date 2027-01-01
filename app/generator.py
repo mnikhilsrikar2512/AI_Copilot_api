@@ -19,15 +19,19 @@ def detect_mode(text):
         return "rewrite"
     return "enhance"
 
-def build_prompt(text, target_words=None):
-    mode = detect_mode(text)
-    
+def build_prompt(text, target_words=None, mode=None, tone=None):
+    mode = mode or detect_mode(text)
+
     if mode == "draft":
         instruction = "Generate complete content from this idea."
     elif mode == "explain":
         instruction = "Provide a clear, structured explanation."
     elif mode == "rewrite":
-        instruction = "Rewrite and improve professionally."
+        instruction = "Rewrite and improve professionally." if not tone else "Rewrite and improve."
+    elif mode == "shorten":
+        instruction = "Make this shorter and keep every important fact."
+    elif mode == "proofread":
+        instruction = "Correct only spelling, grammar and punctuation. Reply with the corrected text only."
     else:
         instruction = "Improve clarity, structure, grammar, and expand intelligently."
 
@@ -36,13 +40,17 @@ def build_prompt(text, target_words=None):
         if target_words
         else "Length should feel natural and appropriate."
     )
+    if mode == "proofread":
+        length_instruction = ""
+    elif tone:
+        instruction += f" Use a {tone} tone."
 
     # Simplified prompt to avoid Phi-3 repeating instructions
     prompt = f"<|user|>\n{instruction} {length_instruction}\nInput: {text}<|end|>\n<|assistant|>\n"
     return prompt
 
-def generate_content(text, target_words=None):
-    prompt = build_prompt(text, target_words)
+def generate_content(text, target_words=None, mode=None, tone=None):
+    prompt = build_prompt(text, target_words, mode, tone)
 
     # The model is shared, so generate one text at a time and let later requests wait
     with _lock:
