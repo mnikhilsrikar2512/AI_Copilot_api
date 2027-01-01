@@ -89,7 +89,3 @@ The tests use a stand-in model, so they need no download or Apple Silicon:
 pip install pytest httpx
 python -m pytest
 ```
-
-## License
-
-MIT License
