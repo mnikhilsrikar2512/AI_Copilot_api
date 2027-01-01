@@ -1,5 +1,10 @@
+from threading import Lock
+
 from mlx_lm import load, generate
-from .core.config import MODEL_NAME, MAX_TOKENS
+from mlx_lm.sample_utils import make_sampler
+from .core.config import MODEL_NAME, MAX_TOKENS, TEMPERATURE, TOP_P
+
+_lock = Lock()
 
 # Load model once
 model, tokenizer = load(MODEL_NAME)
@@ -38,25 +43,15 @@ def build_prompt(text, target_words=None):
 
 def generate_content(text, target_words=None):
     prompt = build_prompt(text, target_words)
-    
-    # We pass temperature directly. If your version still errors, 
-    # remove temp and top_p entirely as a fallback.
-    try:
+
+    # The model is shared, so generate one text at a time and let later requests wait
+    with _lock:
         response = generate(
             model,
             tokenizer,
             prompt=prompt,
             max_tokens=MAX_TOKENS,
-            temp=0.7,
-            top_p=0.9
+            sampler=make_sampler(temp=TEMPERATURE, top_p=TOP_P),
         )
-    except TypeError:
-        # Fallback for older versions that don't accept these keywords in generate()
-        response = generate(
-            model,
-            tokenizer,
-            prompt=prompt,
-            max_tokens=MAX_TOKENS
-        )
-    
+
     return response.strip()
