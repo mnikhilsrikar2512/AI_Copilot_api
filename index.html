@@ -88,10 +88,11 @@
     <div id="error-box" class="error-banner"></div>
 
     <label for="text-input">Enter your text:</label>
-    <textarea id="text-input" placeholder="e.g., draft me a mail for sick leave"></textarea>
+    <textarea id="text-input" maxlength="8000" placeholder="e.g., draft me a mail for sick leave"></textarea>
 
     <div class="controls">
-        <input type="number" id="word-count" value="200" title="Target word count">
+        <input type="number" id="word-count" value="200" min="1" max="400" title="Target word count">
+        <input type="password" id="api-key" placeholder="Access key, if you have one" aria-label="Access key" autocomplete="off">
         <button id="submit-btn" class="btn-primary" onclick="processText()">✨ Improve Text</button>
         <button class="btn-clear" onclick="clearAll()">Clear</button>
     </div>
@@ -117,7 +118,10 @@
         try {
             const response = await fetch('http://127.0.0.1:8000/copilot/improve', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-API-Key': document.getElementById('api-key').value
+                },
                 body: JSON.stringify({
                     text: text,
                     target_words: parseInt(targetWords) // Matches CopilotRequest
@@ -127,7 +131,8 @@
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.detail || "Internal Server Error");
+                // Validation errors arrive as a list
+                throw new Error(Array.isArray(data.detail) ? data.detail[0].msg : data.detail || "Internal Server Error");
             }
 
             output.innerText = data.improved;

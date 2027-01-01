@@ -75,6 +75,19 @@ python -m pytest
 
 ---
 
+## 🔑 Access Keys
+
+Set `API_KEYS` to give each customer their own key. Requests must then send it in the `X-API-Key` header, and removing a key ends that customer's access after a restart. Without `API_KEYS` the API is open, so only run it that way on your own computer.
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(32))"   # makes a key
+API_KEYS="acme:KEY1,beta:KEY2" uvicorn app.main:app
+```
+
+The web page has a field for the key. `text` can be up to 8,000 characters and `target_words` up to 400.
+
+---
+
 ## 📡 API Endpoints
 
 ### `POST /copilot/improve`

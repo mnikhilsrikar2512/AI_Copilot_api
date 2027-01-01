@@ -61,3 +61,29 @@ def test_server_answers_while_text_is_generating(copilot, monkeypatch):
         assert other.status_code == 200
         assert first.result(10).json()["improved"] == "done"
         assert second.result(10).json()["improved"] == "done"
+
+
+def test_requests_need_a_key_once_keys_are_set(copilot, monkeypatch):
+    client, _ = copilot
+    from app import auth
+    monkeypatch.setattr(auth, "API_KEYS", {"acme": "secret-key"})
+    body = {"text": "hi"}
+    assert client.post("/copilot/improve", json=body).status_code == 401
+    assert client.post("/copilot/improve", json=body, headers={"X-API-Key": "wrong"}).status_code == 401
+    assert client.post("/copilot/improve", json=body, headers={"X-API-Key": "secret-key"}).status_code == 200
+
+
+def test_very_long_input_is_refused(copilot):
+    client, _ = copilot
+    assert client.post("/copilot/improve", json={"text": "x" * 8001}).status_code == 422
+
+
+def test_model_errors_are_not_shown_to_the_customer(copilot, monkeypatch):
+    client, generator = copilot
+
+    def fail(*args, **kwargs):
+        raise RuntimeError("/Users/me/secret/path")
+    monkeypatch.setattr(generator, "generate", fail)
+    response = client.post("/copilot/edit", json={"text": "hi"})
+    assert response.status_code == 500
+    assert "secret" not in response.text
