@@ -2,6 +2,8 @@
 
 A writing assistant that drafts, rewrites, shortens and proofreads text. It has an API and a simple web page, and runs a small AI model on your own Mac, so your text stays on your computer.
 
+![The web page with a text to rewrite in a friendly tone](screenshot.png)
+
 ## Features
 
 - **Six jobs:** draft, rewrite, enhance, shorten, proofread and explain
